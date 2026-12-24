@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg"><title>OXY Camera Studio</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template:"top top" auto "view side" 1fr/1fr 320px;background:#000;color:#fff;font:14px/1.3 system-ui,sans-serif}
+header{grid-area:top;display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #222}
+header b{margin-right:auto}button,select{font:inherit;color:#fff;background:#141414;border:1px solid #333;border-radius:8px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}button.on{background:#e5262b;border-color:#e5262b}
+main{grid-area:view;position:relative;min-height:0;display:grid;place-items:center}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#pair{text-align:center;padding:20px;max-width:420px;z-index:1}#qr{background:#fff;border-radius:14px;padding:6px;width:max-content;margin:14px auto}#qr svg{display:block}
+#code{font:700 26px ui-monospace,monospace;letter-spacing:.14em}#pair p{color:#999}
+aside{grid-area:side;overflow:auto;border-left:1px solid #222;padding:6px 14px 20px}
+.p{padding:9px 0;border-bottom:1px solid #1c1c1c}.p label{display:flex;justify-content:space-between;color:#999;font-size:12px;margin-bottom:5px}.p label output{color:#fff;font-family:ui-monospace,monospace}
+.p select,.p input{width:100%;accent-color:#ffb340}.p small{color:#666}.p .row{display:flex;gap:6px;align-items:center}
+#tc{font:700 18px ui-monospace,monospace}
+body.clean{grid-template:"view" 100vh/100%;cursor:none}body.clean header,body.clean aside{display:none}
+@media(max-width:800px){body{grid-template:"top" auto "view" 55vh "side" auto/100%;height:auto}aside{border-left:0}header{flex-wrap:wrap}}
+</style></head><body>
+<header><b>OXY Camera Studio</b><span id="status">Очікую телефон…</span><span id="tc">00:00:00:00</span>
+<button id="recPhone" disabled>● Запис на телефоні</button><button id="recPc" disabled>● Запис на комп’ютері</button><button id="snd" disabled>Звук: вимк</button><button id="clean" disabled>Чистий екран</button></header>
+<main><video id="v" autoplay playsinline muted></video>
+<div id="pair"><h2>Підключи телефон</h2><p>Наведи камеру айфона на QR-код і відкрий посилання.</p><div id="qr"></div><div id="code">········</div><p id="hint"></p></div></main>
+<aside id="side"><p style="color:#666">Настройки камери з’являться тут після підключення.</p></aside>
+<script src="qr.js"></script><script src="link.js"></script><script src="studio.js"></script>
+</body></html>

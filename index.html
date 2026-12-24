@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon.svg">
+<title>OXY Camera</title>
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--hi:#ffb340;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:13px/1.25 -apple-system,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+#cam{position:fixed;inset:0;display:grid;grid-template:"top" auto "view" 1fr "dial" auto "params" auto "rec" auto/100%;padding:var(--sat) var(--sar) var(--sab) var(--sal)}
+#top{grid-area:top;display:flex;align-items:center;gap:6px;padding:6px 10px;min-width:0}
+#info{font-family:var(--mono);font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;flex:1;min-width:0}
+#tc{font:700 17px var(--mono);padding:3px 9px;border-radius:6px}#tc.on{background:#e5262b}
+.pill{border:1px solid #333;border-radius:8px;padding:6px 9px;font-weight:600;font-size:12px;white-space:nowrap}.pill.ok{border-color:#35c46a;color:#35c46a}
+#view{grid-area:view;position:relative;min-height:0;min-width:0;overflow:hidden}
+#out,#ov{position:absolute;inset:0;width:100%;height:100%}#out{object-fit:contain}
+#hist{position:absolute;left:8px;bottom:8px;width:128px;height:56px;background:#0009;border-radius:6px}
+#level{position:absolute;left:50%;top:50%;width:120px;height:2px;margin-left:-60px;background:#fff}#level.ok{background:#35c46a}
+#dial{grid-area:dial;background:#0e0e0e;border-top:1px solid #222;padding:10px 12px;min-width:0}
+#dial h4{margin:0 0 8px;font-size:11px;letter-spacing:.08em;color:#888;display:flex;justify-content:space-between}
+.opts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.opts button{flex:none;border:1px solid #333;border-radius:8px;padding:9px 13px;font-weight:600}.opts button.on{border-color:var(--hi);color:var(--hi)}
+.opts button[disabled]{opacity:.35}
+input[type=range]{width:100%;height:30px;accent-color:var(--hi)}
+#dial p{margin:0;color:#999;font-size:12px}
+#params{grid-area:params;display:flex;overflow-x:auto;scrollbar-width:none;border-top:1px solid #222}
+#params button{flex:1 0 66px;padding:8px 4px;text-align:center}
+#params small{display:block;font-size:10px;letter-spacing:.08em;color:#777}
+#params b{font:700 14px var(--mono);white-space:nowrap}#params .on b,#params .on small{color:var(--hi)}#params .lock b{color:#555}
+#recbar{grid-area:rec;display:flex;align-items:center;justify-content:space-around;padding:10px}
+#rec{width:68px;height:68px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+#rec i{width:52px;height:52px;border-radius:50%;background:#e5262b;transition:.2s}#rec.on i{width:28px;height:28px;border-radius:6px}
+.side{min-width:76px;text-align:center;font-weight:600;border:1px solid #333;border-radius:10px;padding:11px 6px}
+@media (orientation:landscape){
+ #cam{grid-template:"top top" auto "view rec" 1fr "dial rec" auto "params rec" auto/minmax(0,1fr) 96px}
+ #recbar{flex-direction:column;border-left:1px solid #222}
+ #params button{padding:4px}#dial{padding:6px 12px}#top{padding:3px 10px}
+}
+.sheet{position:fixed;inset:0;z-index:9;background:#000e;display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 16px) 20px calc(var(--sab) + 16px);overflow:auto}
+.box{width:100%;max-width:380px;margin:auto;text-align:center}.box h2{margin:12px 0 6px}.box p{color:#999;margin:0 0 14px}
+.box img{width:84px;height:84px}.box video{width:100%;max-height:44vh;border-radius:10px;margin-bottom:10px}
+.big{display:block;width:100%;padding:14px;border-radius:12px;background:#fff;color:#000;font-weight:700;margin-top:10px;text-align:center;text-decoration:none}.big.alt{background:#1a1a1a;color:#fff}
+.field{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#111;text-align:center;font:700 18px var(--mono);-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;top:calc(var(--sat) + 56px);transform:translateX(-50%);background:#222;padding:9px 14px;border-radius:10px;z-index:20;max-width:90%;text-align:center}
+</style></head><body>
+<div id="cam">
+ <header id="top"><button class="pill" id="linkBtn">Комп’ютер</button><div id="info"></div><div id="tc">00:00:00:00</div></header>
+ <main id="view"><canvas id="out"></canvas><canvas id="ov"></canvas><canvas id="hist" width="128" height="56" hidden></canvas><div id="level" hidden></div></main>
+ <section id="dial" hidden></section>
+ <nav id="params"></nav>
+ <footer id="recbar"><button class="side" id="clipsBtn">Кліпи 0</button><button id="rec" aria-label="Запис"><i></i></button><button class="side" id="photo">Фото</button></footer>
+</div>
+<div class="sheet" id="start"><div class="box"><img src="icon-192.png" alt=""><h2>OXY Camera</h2><p id="startMsg">Професійна камера. Дозволь доступ до камери та мікрофона.</p><button class="big" id="go">Увімкнути камеру</button></div></div>
+<div class="sheet" id="modal" hidden><div class="box" id="modalBox"></div></div>
+<div id="toast" hidden></div>
+<video id="src" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+<script src="camera.js"></script><script src="gl.js"></script><script src="link.js"></script><script src="app.js"></script>
+</body></html>
